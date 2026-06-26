@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goal Arena | المنصة الرياضية العالمية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#00FF87',
+                        secondary: '#0f0f12',
+                        accent: '#1A1A1D'
+                    },
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #0f0f12; color: #fff; }
+        .glass { background: rgba(30, 30, 35, 0.6); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4); }
+        .glass-light { background: rgba(255, 255, 255, 0.05); }
+        .live-dot { animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f0f12; }
+        ::-webkit-scrollbar-thumb { background: #00FF87; border-radius: 4px; }
+        .transition-page { transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); }
+    </style>
+</head>
+<body x-data="footballApp()" class="min-h-screen">
+
+    <!-- الهيدر -->
+    <header class="glass sticky top-0 z-50 border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <div class="flex items-center gap-8">
+                <h1 @click="page = 'home'" class="text-2xl font-extrabold cursor-pointer text-white">
+                    <span class="bg-primary text-secondary px-2 py-1 rounded-lg">Goal</span> Arena
+                </h1>
+                <nav class="hidden md:flex gap-6 font-bold text-gray-400">
+                    <a @click="page = 'home'" :class="page === 'home' ? 'text-primary' : ''" class="hover:text-primary cursor-pointer transition">الرئيسية</a>
+                    <a @click="page = 'matches'" :class="page === 'matches' ? 'text-primary' : ''" class="hover:text-primary cursor-pointer transition">المباريات</a>
+                    <a @click="page = 'league'" :class="page === 'league' ? 'text-primary' : ''" class="hover:text-primary cursor-pointer transition">البطولات</a>
+                    <a @click="page = 'news'" :class="page === 'news' ? 'text-primary' : ''" class="hover:text-primary cursor-pointer transition">الأخبار</a>
+                </nav>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="relative hidden md:block">
+                    <input type="text" placeholder="ابحث عن لاعب أو فريق..." class="bg-white/5 border border-white/10 rounded-full py-2 px-4 pr-10 text-white text-sm focus:outline-none focus:border-primary w-64">
+                    <svg class="absolute right-3 top-2.5 text-gray-400" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <button class="p-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition">
+                    <svg class="text-white" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-page" x-show="page === 'home'">
+        <!-- البانر -->
+        <div class="glass rounded-3xl p-8 md:p-12 mb-8 text-center bg-gradient-to-l from-primary/10 to-transparent overflow-hidden relative">
+            <div class="relative z-10">
+                <h2 class="text-3xl md:text-5xl font-extrabold mb-4 text-white">عش كرة القدم لحظة بلحظة</h2>
+                <p class="text-gray-400 text-lg mb-6">مباريات مباشرة، إحصائيات دقيقة، وأخبار حصرية في منصة واحدة</p>
+                <button @click="page = 'matches'" class="bg-primary text-secondary font-bold py-3 px-8 rounded-full hover:bg-primary/80 transition-transform hover:scale-105">شاهد المباريات المباشرة</button>
+            </div>
+            <div class="absolute top-0 left-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl"></div>
+        </div>
+
+        <!-- مباريات اليوم -->
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-2xl font-bold flex items-center gap-2">
+                <span class="w-2 h-8 bg-red-500 rounded-full"></span> مباريات اليوم
+            </h3>
+            <a @click="page = 'matches'" class="text-primary text-sm cursor-pointer hover:underline">عرض الكل</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            <template x-for="match in matches" :key="match.id">
+                <div @click="openMatch(match)" class="glass rounded-2xl p-5 hover:scale-105 transition-transform cursor-pointer">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-xs text-gray-400" x-text="match.league"></span>
+                        <span x-show="match.isLive" class="flex items-center gap-1 bg-red-600 px-2 py-1 rounded-full text-xs font-bold live-dot">
+                            <span class="w-2 h-2 bg-white rounded-full"></span> مباشر
+                        </span>
+                        <span x-show="!match.isLive && !match.isFinished" class="text-xs text-yellow-400" x-text="match.time"></span>
+                        <span x-show="match.isFinished" class="text-xs text-gray-500">انتهت</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex flex-col items-center w-1/3">
+                            <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center text-lg font-bold mb-2" x-text="match.homeShort"></div>
+                            <span class="text-sm font-bold text-center" x-text="match.home"></span>
+                        </div>
+                        <div class="text-3xl font-extrabold text-white" x-text="match.homeScore + ' - ' + match.awayScore"></div>
+                        <div class="flex flex-col items-center w-1/3">
+                            <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center text-lg font-bold mb-2" x-text="match.awayShort"></div>
+                            <span class="text-sm font-bold text-center" x-text="match.away"></span>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center text-xs text-primary font-bold" x-show="match.isLive" x-text="'الشوط الثاني - دقيقة ' + match.minute"></div>
+                </div>
+            </template>
+        </div>
+
+        <!-- الترتيب والأخبار -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-xl font-bold mb-4 text-primary">ترتيب الهدافين</h3>
+                <div class="space-y-3">
+                    <template x-for="scorer in scorers" :key="scorer.name">
+                        <div class="flex justify-between items-center bg-white/5 p-3 rounded-xl hover:bg-white/10 transition">
+                            <span class="flex items-center gap-3">
+                                <span class="text-yellow-400 font-bold text-lg w-6" x-text="scorer.rank"></span>
+                                <span x-text="scorer.name"></span>
+                            </span>
+                            <span class="font-bold text-primary" x-text="scorer.goals + ' هدف'"></span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-xl font-bold mb-4 text-primary">آخر الأخبار</h3>
+                <div class="space-y-3">
+                    <div @click="page = 'news'" class="bg-white/5 p-4 rounded-xl text-sm text-gray-300 hover:text-white cursor-pointer hover:bg-white/10 transition flex items-start gap-3">
+                        <span class="bg-red-600 text-white text-xs px-2 py-1 rounded">عاجل</span>
+                        صفقة مدوية: نجم خط الوسط يقترب من الانتقال للدوري الإنجليزي
+                    </div>
+                    <div @click="page = 'news'" class="bg-white/5 p-4 rounded-xl text-sm text-gray-300 hover:text-white cursor-pointer hover:bg-white/10 transition flex items-start gap-3">
+                        <span class="bg-blue-600 text-white text-xs px-2 py-1 rounded">تحليل</span>
+                        كيف دمر ريال مدريد دفاع برشلونة في الكلاسيكو؟
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- صفحة المباراة (مشغل البث والإحصائيات) -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-page" x-show="page === 'match'" x-transition>
+        <button @click="page = 'home'" class="mb-6 text-primary flex items-center gap-2 hover:underline">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            العودة للرئيسية
+        </button>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- المشغل والنتيجة -->
+            <div class="lg:col-span-2 flex flex-col gap-4">
+                <div class="aspect-video bg-black rounded-2xl border border-white/10 flex items-center justify-center relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-br from-green-900/20 to-black"></div>
+                    <div class="text-center z-10">
+                        <div class="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-md">
+                            <svg class="text-primary" width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <p class="text-white font-bold">مشغل البث المباشر</p>
+                        <p class="text-gray-400 text-xs mt-2">(سيتم تشغيل البث عند اقتراب موعد المباراة)</p>
+                    </div>
+                </div>
+                
+                <div class="glass rounded-2xl p-6 flex justify-between items-center">
+                    <div class="flex flex-col items-center w-1/3">
+                        <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center text-xl font-bold mb-2" x-text="currentMatch.homeShort"></div>
+                        <span class="font-bold" x-text="currentMatch.home"></span>
+                    </div>
+                    <div class="flex flex-col items-center w-1/3">
+                        <span x-show="currentMatch.isLive" class="flex items-center gap-2 text-red-500 font-bold mb-1 live-dot">
+                            <span class="w-2 h-2 bg-red-500 rounded-full"></span> مباشر
+                        </span>
+                        <span class="text-4xl font-extrabold tracking-wider text-white" x-text="currentMatch.homeScore + ' - ' + currentMatch.awayScore"></span>
+                    </div>
+                    <div class="flex flex-col items-center w-1/3">
+                        <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center text-xl font-bold mb-2" x-text="currentMatch.awayShort"></div>
+                        <span class="font-bold" x-text="currentMatch.away"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الإحصائيات -->
+            <div class="glass rounded-2xl p-6 h-fit">
+                <h2 class="text-2xl font-bold mb-6 flex items-center gap-2 text-primary">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    إحصائيات المباراة
+                </h2>
+                <div class="space-y-6">
+                    <div>
+                        <div class="flex justify-between text-sm mb-2 text-gray-300"><span x-text="currentMatch.stats.possession.home + '%'"></span><span>الاستحواذ</span><span x-text="currentMatch.stats.possession.away + '%'"></span></div>
+                        <div class="flex h-2 rounded-full overflow-hidden bg-gray-700">
+                            <div class="bg-primary" :style="`width: ${currentMatch.stats.possession.home}%`"></div>
+                            <div class="bg-blue-500" :style="`width: ${currentMatch.stats.possession.away}%`"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-2 text-gray-300"><span x-text="currentMatch.stats.shots.home"></span><span>التسديدات</span><span x-text="currentMatch.stats.shots.away"></span></div>
+                        <div class="flex h-2 rounded-full overflow-hidden bg-gray-700">
+                            <div class="bg-primary" :style="`width: ${(currentMatch.stats.shots.home / (currentMatch.stats.shots.home + currentMatch.stats.shots.away)) * 100}%`"></div>
+                            <div class="bg-blue-500" :style="`width: ${(currentMatch.stats.shots.away / (currentMatch.stats.shots.home + currentMatch.stats.shots.away)) * 100}%`"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-2 text-gray-300"><span x-text="currentMatch.stats.corners.home"></span><span>الركنيات</span><span x-text="currentMatch.stats.corners.away"></span></div>
+                        <div class="flex h-2 rounded-full overflow-hidden bg-gray-700">
+                            <div class="bg-primary" :style="`width: ${(currentMatch.stats.corners.home / (currentMatch.stats.corners.home + currentMatch.stats.corners.away)) * 100}%`"></div>
+                            <div class="bg-blue-500" :style="`width: ${(currentMatch.stats.corners.away / (currentMatch.stats.corners.home + currentMatch.stats.corners.away)) * 100}%`"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- صفحة البطولات -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-page" x-show="page === 'league'" x-transition>
+        <div class="glass rounded-2xl p-6 mb-8 flex items-center gap-4">
+            <div class="w-20 h-20 bg-white/10 rounded-xl flex items-center justify-center text-xl font-bold">EPL</div>
+            <div>
+                <h1 class="text-3xl font-extrabold text-primary">الدوري الإنجليزي الممتاز</h1>
+                <p class="text-gray-400">موسم 2024/2025</p>
+            </div>
+        </div>
+        <div class="glass rounded-2xl overflow-hidden">
+            <table class="w-full text-right">
+                <thead class="bg-white/5 text-gray-400 text-sm border-b border-white/10">
+                    <tr>
+                        <th class="p-4 text-center">#</th>
+                        <th class="p-4">الفريق</th>
+                        <th class="p-4 text-center hidden sm:table-cell">لعب</th>
+                        <th class="p-4 text-center hidden sm:table-cell">+/-</th>
+                        <th class="p-4 text-center text-primary">نقاط</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="team in standings" :key="team.pos">
+                        <tr class="border-b border-white/5 hover:bg-white/5 transition">
+                            <td class="p-4 text-center">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold" :class="team.pos <= 4 ? 'bg-primary/20 text-primary' : team.pos >= 18 ? 'bg-red-500/20 text-red-500' : 'text-gray-400'" x-text="team.pos"></span>
+                            </td>
+                            <td class="p-4"><span class="font-semibold text-sm md:text-base" x-text="team.team"></span></td>
+                            <td class="p-4 text-center text-gray-400 hidden sm:table-cell" x-text="team.p"></td>
+                            <td class="p-4 text-center text-gray-400 hidden sm:table-cell" x-text="team.gd"></td>
+                            <td class="p-4 text-center font-extrabold text-lg text-white" x-text="team.pts"></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- صفحة الأخبار -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-page" x-show="page === 'news'" x-transition>
+        <h1 class="text-4xl font-extrabold text-primary mb-8">المركز الإخباري</h1>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="glass rounded-2xl overflow-hidden hover:scale-105 transition-transform cursor-pointer">
+                <div class="h-48 bg-gradient-to-br from-blue-900 to-secondary flex items-center justify-center text-blue-500 font-bold text-xl p-4 text-center">تحليل تكتيكي</div>
+                <div class="p-5">
+                    <span class="bg-primary/20 text-primary text-xs px-3 py-1 rounded-full mb-2 inline-block">تحليلات</span>
+                    <h3 class="text-lg font-bold mb-2">كيف دمر ريال مدريد دفاع برشلونة؟</h3>
+                    <p class="text-gray-400 text-sm">تعرف على الخطة التكتيكية التي أبكت جمهور البلاوجرانا.</p>
+                </div>
+            </div>
+            <div class="glass rounded-2xl overflow-hidden hover:scale-105 transition-transform cursor-pointer">
+                <div class="h-48 bg-gradient-to-br from-red-900 to-secondary flex items-center justify-center text-red-500 font-bold text-xl p-4 text-center">صفقة انتقالية</div>
+                <div class="p-5">
+                    <span class="bg-primary/20 text-primary text-xs px-3 py-1 rounded-full mb-2 inline-block">انتقالات</span>
+                    <h3 class="text-lg font-bold mb-2">نجم خط الوسط يقترب من مانشستر سيتي</h3>
+                    <p class="text-gray-400 text-sm">تقارير تؤكد قرب إتمام الصفقة مقابل 80 مليون يورو.</p>
+                </div>
+            </div>
+            <div class="glass rounded-2xl overflow-hidden hover:scale-105 transition-transform cursor-pointer">
+                <div class="h-48 bg-gradient-to-br from-yellow-900 to-secondary flex items-center justify-center text-yellow-500 font-bold text-xl p-4 text-center">جائزة فردية</h3>
+                <div class="p-5">
+                    <span class="bg-primary/20 text-primary text-xs px-3 py-1 rounded-full mb-2 inline-block">عاجل</span>
+                    <h3 class="text-lg font-bold mb-2">قائمة المرشحين لجائزة الأفضل في العالم</h3>
+                    <p class="text-gray-400 text-sm">الفيفا يعلن عن القائمة النهائية للجائزة الذهبية.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- الفوتر -->
+    <footer class="glass mt-10 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-8 text-center text-gray-400">
+            <h2 class="text-xl font-bold text-white mb-2"><span class="bg-primary text-secondary px-2 py-1 rounded-lg">Goal</span> Arena</h2>
+            <p class="text-sm">منصة كرة القدم العالمية &copy; 2024. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+    <script>
+        function footballApp() {
+            return {
+                page: 'home',
+                currentMatch: {},
+                matches: [
+                    { id: 1, home: 'ريال مدريد', away: 'برشلونة', homeShort: 'RMA', awayShort: 'BAR', homeScore: 2, awayScore: 1, league: 'دوري أبطال أوروبا', isLive: true, isFinished: false, time: '21:00', minute: 65, stats: { possession: { home: 60, away: 40 }, shots: { home: 12, away: 5 }, corners: { home: 7, away: 3 } } },
+                    { id: 2, home: 'مانشستر سيتي', away: 'ليفربول', homeShort: 'MCI', awayShort: 'LIV', homeScore: 0, awayScore: 0, league: 'الدوري الإنجليزي', isLive: false, isFinished: false, time: '22:00', minute: 0, stats: { possession: { home: 0, away: 0 }, shots: { home: 0, away: 0 }, corners: { home: 0, away: 0 } } },
+                    { id: 3, home: 'يوفنتوس', away: 'روما', homeShort: 'JUV', awayShort: 'ROM', homeScore: 3, awayScore: 0, league: 'الدوري الإيطالي', isLive: false, isFinished: true, time: '19:00', minute: 90, stats: { possession: { home: 55, away: 45 }, shots: { home: 15, away: 8 }, corners: { home: 6, away: 4 } } },
+                    { id: 4, home: 'بايرن ميونخ', away: 'دورتموند', homeShort: 'BAY', awayShort: 'BVB', homeScore: 1, awayScore: 1, league: 'الدوري الألماني', isLive: true, isFinished: false, time: '20:30', minute: 32, stats: { possession: { home: 50, away: 50 }, shots: { home: 6, away: 4 }, corners: { home: 2, away: 1 } } },
+                ],
+                scorers: [
+                    { rank: 1, name: 'إيرلينغ هالاند', goals: 18 },
+                    { rank: 2, name: 'كيليان مبابي', goals: 15 },
+                    { rank: 3, name: 'هاري كين', goals: 14 },
+                    { rank: 4, name: 'روبرت ليفاندوفسكي', goals: 12 }
+                ],
+                standings: [
+                    { pos: 1, team: 'مانشستر سيتي', p: 20, gd: 35, pts: 45 },
+                    { pos: 2, team: 'ليفربول', p: 20, gd: 28, pts: 42 },
+                    { pos: 3, team: 'تشيلسي', p: 20, gd: 15, pts: 38 },
+                    { pos: 4, team: 'أرسنال', p: 20, gd: 12, pts: 35 },
+                    { pos: 5, team: 'توتنهام', p: 20, gd: 8, pts: 33 },
+                    { pos: 18, team: 'ليدز يونايتد', p: 20, gd: -10, pts: 15 },
+                ],
+                openMatch(match) {
+                    this.currentMatch = match;
+                    this.page = 'match';
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    
+                    // محاكاة تحديث الدقيقة والنتيجة بشكل لحظي
+                    if(this.currentMatch.isLive) {
+                        setInterval(() => {
+                            if(this.currentMatch.minute < 90) {
+                                this.currentMatch.minute += 1;
+                                this.currentMatch.stats.shots.home += Math.floor(Math.random() * 1);
+                            }
+                        }, 10000); // كل 10 ثوانٍ يزيد دقيقة
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
